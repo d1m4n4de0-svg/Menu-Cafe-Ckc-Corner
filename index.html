@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu Order Cafe</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; margin:0; padding:20px; }
+    .container { max-width:900px; margin:auto; background:white; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1);} 
+    h1 { text-align:center; }
+    .top { display:flex; gap:10px; margin-bottom:15px; }
+    input { padding:8px; width:100%; }
+    .menu { display:grid; grid-template-columns: 1fr auto auto; gap:10px; align-items:center; padding:10px; border-bottom:1px solid #ddd; }
+    .menu:last-child { border-bottom:none; }
+    button { padding:10px; border:none; border-radius:6px; cursor:pointer; }
+    .btn-primary { background:#28a745; color:white; }
+    .btn-print { background:#007bff; color:white; width:100%; margin-top:15px; }
+    .total { text-align:right; font-size:18px; margin-top:10px; }
+  </style>
+</head>
+<body><div class="container">
+  <h1>Order Cafe</h1>  <div class="top">
+    <input type="text" id="meja" placeholder="Nomor Meja">
+    <input type="text" id="waiter" placeholder="Nama Waiter">
+  </div>  <div id="menuList"></div>  <div class="total" id="totalHarga">Total: Rp 0</div><button class="btn-print" onclick="cetakStruk()">Cetak Pesanan</button>
+
+</div><script>
+const menuData = [
+  { nama: 'Kopi', harga: 15000 },
+  { nama: 'Teh', harga: 10000 },
+  { nama: 'Nasi Goreng', harga: 20000 },
+  { nama: 'Mie Goreng', harga: 18000 },
+  { nama: 'Roti Bakar', harga: 12000 }
+];
+
+function renderMenu() {
+  const container = document.getElementById('menuList');
+  container.innerHTML = '';
+
+  menuData.forEach((item, index) => {
+    container.innerHTML += `
+      <div class="menu">
+        <div>
+          <strong>${item.nama}</strong><br>
+          Rp ${item.harga.toLocaleString()}
+        </div>
+        <input type="number" min="0" value="0" id="qty-${index}" onchange="hitungTotal()">
+        <button class="btn-primary" onclick="tambah(${index})">+</button>
+      </div>
+    `;
+  });
+}
+
+function tambah(index) {
+  let input = document.getElementById(`qty-${index}`);
+  input.value = parseInt(input.value) + 1;
+  hitungTotal();
+}
+
+function hitungTotal() {
+  let total = 0;
+  menuData.forEach((item, index) => {
+    let qty = document.getElementById(`qty-${index}`).value;
+    total += qty * item.harga;
+  });
+  document.getElementById('totalHarga').innerText = 'Total: Rp ' + total.toLocaleString();
+}
+
+function cetakStruk() {
+  let meja = document.getElementById('meja').value;
+  let waiter = document.getElementById('waiter').value;
+
+  let hasil = '=== STRUK PESANAN ===\n';
+  hasil += 'Meja: ' + meja + '\n';
+  hasil += 'Waiter: ' + waiter + '\n\n';
+
+  let total = 0;
+
+  menuData.forEach((item, index) => {
+    let qty = document.getElementById(`qty-${index}`).value;
+    if (qty > 0) {
+      hasil += `${item.nama} x${qty}\n`;
+      total += qty * item.harga;
+    }
+  });
+
+  hasil += '\nTotal: Rp ' + total.toLocaleString();
+
+  let printWindow = window.open('', '', 'width=300,height=500');
+  printWindow.document.write('<pre>' + hasil + '</pre>');printWindow.document.close(); printWindow.print(); }
+
+renderMenu(); </script>
+
+</body>
+</html>
